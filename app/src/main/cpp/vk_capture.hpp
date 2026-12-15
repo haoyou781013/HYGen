@@ -69,7 +69,8 @@ inline const std::array<uint32_t,256>& crcTable(){static const auto table=[]{std
 __attribute__((target("crc"))) inline uint32_t crcArm(uint32_t c,const uint8_t* p,size_t n){
  for(;n&&(reinterpret_cast<uintptr_t>(p)&7);n--)c=__crc32cb(c,*p++);
  for(;n>=8;n-=8,p+=8){uint64_t v;std::memcpy(&v,p,8);c=__crc32cd(c,v);}
- for(;n;n--)c=__crc32cb(c,*p++);return c;}
+ for(;n;n--){c=__crc32cb(c,*p++);}
+ return c;}
 inline bool crcHardware(){static const bool on=(getauxval(AT_HWCAP)&(1ul<<7))!=0;return on;}   // HWCAP_CRC32
 #endif
 // crc32c_append: crc32c(crc32c(0,a),b) is the CRC of a followed by b.
