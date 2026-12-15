@@ -1,0 +1,1 @@
+<resources><string-array name="xposed_scope"><item>com.miHoYo.Yuanshen</item><item>com.miHoYo.ys.bilibili</item><item>com.miHoYo.GenshinImpact</item><item>com.hy.hygen</item></string-array></resources>

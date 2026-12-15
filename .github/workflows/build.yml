@@ -1,0 +1,42 @@
+name: Build HYGen
+on: [push, workflow_dispatch]
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.7.1'
+      - run: sdkmanager 'ndk;27.2.12479018' 'cmake;3.31.6'
+      - run: sudo apt-get update && sudo apt-get install -y glslang-tools spirv-tools
+      - run: python3 tools/check_source.py && python3 tools/test_host.py
+      - name: Prepare signing (in-repo keystore)
+        run: |
+          echo "KEYSTORE_FILE=$GITHUB_WORKSPACE/signing/hygen.jks" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PASSWORD=$(grep '^storePassword=' signing/signing.properties | cut -d= -f2)" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=$(grep '^keyAlias=' signing/signing.properties | cut -d= -f2)" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$(grep '^keyPassword=' signing/signing.properties | cut -d= -f2)" >> "$GITHUB_ENV"
+      - name: Build signed release APK
+        run: gradle --no-daemon :app:assembleRelease
+      - name: Collect APK
+        run: |
+          apks=(app/build/outputs/apk/release/*.apk)
+          [ -f "${apks[0]}" ] || { echo "no release apk"; ls -R app/build/outputs 2>/dev/null; exit 1; }
+          out="$RUNNER_TEMP/HYGen-release-${GITHUB_SHA::7}.apk"
+          cp "${apks[0]}" "$out"
+          echo "APK_PATH=$out" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HYGen-release
+          path: ${{ env.APK_PATH }}
+          archive: false
