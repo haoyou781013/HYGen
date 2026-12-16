@@ -65,7 +65,7 @@ open class PageActivity : ComponentActivity() {
                         Box(Modifier.fillMaxSize().then(windowSource)) {
                             key(client) {
                                 when (screen) {
-                                    Screen.Home -> HomeTabs(state)
+                                    Screen.Home, Screen.Resolution -> HomeTabs(state)
                                     Screen.FeatureSearch -> FeatureSearchScreen(state, state::openFeature)
                                     Screen.Accessibility -> AccessibilityScreen(state, target)
                                     Screen.Settings -> SettingsScreen(state, target)
